@@ -254,6 +254,7 @@ They must still be accessed through appropriate application boundaries rather th
 
 The project is divided into separate client and server applications.
 
+```text
 family-brain/
 │
 ├── client/
@@ -269,18 +270,18 @@ family-brain/
 │
 ├── server/
 │   ├── src/
+│   │   ├── application/
 │   │   ├── config/
-│   │   ├── routes/
-│   │   ├── controllers/
+│   │   ├── domain/
+│   │   ├── generated/
+│   │   ├── infrastructure/
+│   │   ├── interfaces/
 │   │   ├── middleware/
 │   │   ├── modules/
-│   │   ├── application/
-│   │   ├── domain/
-│   │   ├── infrastructure/
-│   │   ├── providers/
-│   │   ├── jobs/
-│   │   ├── services/
-│   │   └── utils/
+│   │   ├── routes/
+│   │   ├── shared/
+│   │   ├── workers/
+│   │   └── server.ts
 │   │
 │   ├── prisma/
 │   └── ...
@@ -296,8 +297,187 @@ family-brain/
 │   └── decisions/
 │
 └── README.md
+```
 
-The exact internal folder structure may evolve as implementation grows, but the separation between client, server, domain logic, and infrastructure must remain.
+### Server Directory Responsibilities
+application/
+
+Contains application use cases and workflow orchestration.
+
+Examples:
+
+CreateNotebook
+UploadSource
+QueryNotebook
+GenerateBriefing
+InviteFamilyMember
+UpdatePermissions
+
+Application services coordinate domain logic and infrastructure through defined interfaces.
+
+They must not contain provider-specific implementation details.
+
+config/
+
+Contains centralized application configuration and environment handling.
+
+Examples:
+
+Environment variable loading
+Environment validation
+Application configuration
+
+Secrets must never be hardcoded.
+
+domain/
+
+Contains core Family Brain business concepts and business rules.
+
+Examples:
+
+User
+Family
+Membership
+Permission
+Notebook
+Source
+Conversation
+Artifact
+
+Domain code must remain independent of infrastructure providers and frameworks wherever practical.
+
+generated/
+
+Contains generated code produced by tools such as Prisma.
+
+Generated code must not contain manually written business logic.
+
+infrastructure/
+
+Contains implementations that communicate with external systems.
+
+Examples:
+
+Database
+Cloudinary
+Pinecone
+OpenAI
+Firecrawl
+Tavily
+Authentication infrastructure
+Background-job infrastructure
+
+Provider-specific SDK usage belongs behind appropriate infrastructure boundaries.
+
+interfaces/
+
+Contains contracts used to keep application logic independent from infrastructure implementations.
+
+Examples:
+
+Repository interfaces
+File storage interfaces
+Vector store interfaces
+Embedding interfaces
+LLM interfaces
+Web search interfaces
+Web extraction interfaces
+middleware/
+
+Contains cross-cutting HTTP concerns.
+
+Examples:
+
+Authentication
+Authorization
+Request validation
+Rate limiting
+Error handling
+Request logging
+Request IDs
+
+Authentication and authorization remain separate concerns.
+
+modules/
+
+Contains feature-oriented organization when a capability becomes large enough to justify its own boundary.
+
+Examples:
+
+Authentication
+Families
+Members
+Permissions
+Notebooks
+Sources
+Conversations
+Artifacts
+Notifications
+
+Modules must respect the overall dependency direction.
+
+routes/
+
+Contains HTTP route definitions.
+
+Routes must remain thin.
+
+A route should primarily:
+
+Receive the request
+Validate the request
+Invoke the appropriate application capability
+Return the response
+
+Routes must not contain business logic, RAG workflows, embedding generation, or provider-specific operations.
+
+shared/
+
+Contains genuinely reusable code that does not belong to a specific business domain.
+
+Examples:
+
+Error types
+Result types
+Constants
+Logging utilities
+Common validation helpers
+
+Shared must not become a dumping ground for unrelated business logic.
+
+workers/
+
+Contains asynchronous and background processing.
+
+Examples:
+
+Document ingestion
+OCR processing
+Text extraction
+Chunking
+Embedding generation
+Vector indexing
+Artifact generation
+Scheduled intelligence processing
+
+Workers must use application capabilities rather than duplicating business logic.
+
+Long-running processing must not block normal HTTP requests.
+
+### Repository Structure Rule
+
+The exact internal structure may evolve as implementation grows, but the following boundaries must remain stable:
+
+Client and server remain separate.
+Domain logic remains independent from infrastructure.
+Application logic depends on stable abstractions.
+Infrastructure implements defined interfaces.
+Routes remain thin.
+Background processing remains separate from synchronous HTTP workflows.
+Generated code remains separate from manually written application code.
+Provider-specific implementations remain isolated.
+
+New folders must not be introduced merely for convenience. A new architectural boundary should have a clearly defined responsibility and should be reviewed before becoming part of the permanent structure.
 
 ---
 
