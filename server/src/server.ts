@@ -1,5 +1,5 @@
 import "dotenv/config";
-
+import { authHandler } from "./routes/auth.js";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -19,9 +19,8 @@ app.use(
 );
 
 app.use(express.json());
-
+app.all("/api/auth/*splat", authHandler);
 app.use("/api", apiRouter);
-
 app.listen(env.port, () => {
   console.log(
     `Family Brain server running on http://localhost:${env.port}`,

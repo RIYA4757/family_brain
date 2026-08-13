@@ -1,45 +1,39 @@
 const requiredEnv = (name: string): string => {
-  const value = process.env[name];
+    const value = process.env[name];
 
-  if (!value) {
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
+    if (!value) {
+        throw new Error(`Missing required environment variable: ${name}`);
+    }
 
-  return value;
+    return value;
 };
 
 const optionalEnv = (name: string): string | undefined => {
-  return process.env[name];
+    return process.env[name];
 };
 
 const port = Number(process.env.PORT ?? 4000);
 
 if (!Number.isInteger(port) || port <= 0) {
-  throw new Error("PORT must be a valid positive integer");
+    throw new Error("PORT must be a valid positive integer");
 }
 
 export const env = {
-  nodeEnv: process.env.NODE_ENV ?? "development",
+    nodeEnv: process.env.NODE_ENV ?? "development",
 
-  port,
+    port,
 
-  clientUrl: process.env.CLIENT_URL ?? "http://localhost:3000",
-
-  databaseUrl: requiredEnv("DATABASE_URL"),
-
-  authSecret: optionalEnv("AUTH_SECRET"),
-
-  openAiApiKey: optionalEnv("OPENAI_API_KEY"),
-
-  pineconeApiKey: optionalEnv("PINECONE_API_KEY"),
-
-  cloudinaryCloudName: optionalEnv("CLOUDINARY_CLOUD_NAME"),
-  cloudinaryApiKey: optionalEnv("CLOUDINARY_API_KEY"),
-  cloudinaryApiSecret: optionalEnv("CLOUDINARY_API_SECRET"),
-
-  tavilyApiKey: optionalEnv("TAVILY_API_KEY"),
-
-  firecrawlApiKey: optionalEnv("FIRECRAWL_API_KEY"),
+    clientUrl: process.env.CLIENT_URL ?? "http://localhost:3000",
+    betterAuthUrl: requiredEnv("BETTER_AUTH_URL"),
+    databaseUrl: requiredEnv("DATABASE_URL"),
+    authSecret: optionalEnv("AUTH_SECRET"),
+    openAiApiKey: optionalEnv("OPENAI_API_KEY"),
+    pineconeApiKey: optionalEnv("PINECONE_API_KEY"),
+    cloudinaryCloudName: optionalEnv("CLOUDINARY_CLOUD_NAME"),
+    cloudinaryApiKey: optionalEnv("CLOUDINARY_API_KEY"),
+    cloudinaryApiSecret: optionalEnv("CLOUDINARY_API_SECRET"),
+    tavilyApiKey: optionalEnv("TAVILY_API_KEY"),
+    firecrawlApiKey: optionalEnv("FIRECRAWL_API_KEY"),
 };
 
 export { requiredEnv, optionalEnv };
