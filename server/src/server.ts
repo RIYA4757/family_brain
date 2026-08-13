@@ -18,8 +18,8 @@ app.use(
   }),
 );
 
-app.use(express.json());
 app.all("/api/auth/*splat", authHandler);
+app.use(express.json());
 app.use("/api", apiRouter);
 app.listen(env.port, () => {
   console.log(

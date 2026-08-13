@@ -6,6 +6,15 @@ import { env } from "../../config/env.js";
 export const auth = betterAuth({
   baseURL: env.betterAuthUrl,
   secret: env.authSecret,
+  emailAndPassword: {
+  enabled: true,
+  },
+  user: {
+    modelName: "User",
+    fields: {
+      image: "imageUrl",
+    },
+  },
 
   database: prismaAdapter(prisma, {
     provider: "postgresql",
