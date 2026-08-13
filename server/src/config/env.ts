@@ -8,28 +8,38 @@ const requiredEnv = (name: string): string => {
   return value;
 };
 
+const optionalEnv = (name: string): string | undefined => {
+  return process.env[name];
+};
+
+const port = Number(process.env.PORT ?? 4000);
+
+if (!Number.isInteger(port) || port <= 0) {
+  throw new Error("PORT must be a valid positive integer");
+}
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
 
-  port: Number(process.env.PORT ?? 4000),
+  port,
 
   clientUrl: process.env.CLIENT_URL ?? "http://localhost:3000",
 
-  databaseUrl: process.env.DATABASE_URL,
+  databaseUrl: requiredEnv("DATABASE_URL"),
 
-  authSecret: process.env.AUTH_SECRET,
+  authSecret: optionalEnv("AUTH_SECRET"),
 
-  openAiApiKey: process.env.OPENAI_API_KEY,
+  openAiApiKey: optionalEnv("OPENAI_API_KEY"),
 
-  pineconeApiKey: process.env.PINECONE_API_KEY,
+  pineconeApiKey: optionalEnv("PINECONE_API_KEY"),
 
-  cloudinaryCloudName: process.env.CLOUDINARY_CLOUD_NAME,
-  cloudinaryApiKey: process.env.CLOUDINARY_API_KEY,
-  cloudinaryApiSecret: process.env.CLOUDINARY_API_SECRET,
+  cloudinaryCloudName: optionalEnv("CLOUDINARY_CLOUD_NAME"),
+  cloudinaryApiKey: optionalEnv("CLOUDINARY_API_KEY"),
+  cloudinaryApiSecret: optionalEnv("CLOUDINARY_API_SECRET"),
 
-  tavilyApiKey: process.env.TAVILY_API_KEY,
+  tavilyApiKey: optionalEnv("TAVILY_API_KEY"),
 
-  firecrawlApiKey: process.env.FIRECRAWL_API_KEY,
+  firecrawlApiKey: optionalEnv("FIRECRAWL_API_KEY"),
 };
 
-export { requiredEnv };
+export { requiredEnv, optionalEnv };
