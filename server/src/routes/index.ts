@@ -1,5 +1,9 @@
 import { Router } from "express";
 import databaseRouter from "./database.js";
+import familyRouter from "./family.js";
+import { requireAuth } from "../middleware/auth.js";
+import notebookRouter from "./notebook.js";
+
 
 const router = Router();
 
@@ -10,6 +14,13 @@ router.get("/health", (_req, res) => {
   });
 });
 
-router.use("/database", databaseRouter);
+router.get("/me", requireAuth, (_req, res) => {
+  res.status(200).json({
+    user: res.locals.user,
+  });
+});
 
+router.use("/database", databaseRouter);
+router.use("/families", familyRouter);
+router.use(notebookRouter);
 export default router;
