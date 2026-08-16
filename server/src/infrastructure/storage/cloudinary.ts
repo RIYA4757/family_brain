@@ -62,6 +62,34 @@ const cloudinaryStorage: StorageService = {
       uploadStream.end(buffer);
     });
   },
+  async downloadFile(publicId, resourceType = "image") {
+  const format =
+    resourceType === "raw"
+      ? publicId.split(".").pop() ?? "bin"
+      : undefined;
+
+  const downloadUrl = cloudinary.utils.private_download_url(
+    publicId,
+    format ?? "bin",
+    {
+      resource_type: resourceType,
+      type: "upload",
+      attachment: false,
+    },
+  );
+
+  const response = await fetch(downloadUrl);
+
+  if (!response.ok) {
+    throw new Error(
+      `Cloudinary download failed: ${response.status} ${response.statusText}`,
+    );
+  }
+
+  const arrayBuffer = await response.arrayBuffer();
+
+  return Buffer.from(arrayBuffer);
+},
 
   async deleteFile(publicId, resourceType = "image") {
     await cloudinary.uploader.destroy(publicId, {

@@ -33,6 +33,11 @@ export interface StorageService {
     },
   ): Promise<UploadResult>;
 
+ downloadFile(
+  publicId: string,
+  resourceType?: "image" | "raw" | "video",
+): Promise<Buffer>;
+
   deleteFile(
     publicId: string,
     resourceType?: "image" | "raw" | "video",
