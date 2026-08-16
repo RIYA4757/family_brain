@@ -3,7 +3,7 @@ import databaseRouter from "./database.js";
 import familyRouter from "./family.js";
 import { requireAuth } from "../middleware/auth.js";
 import notebookRouter from "./notebook.js";
-
+import sourceRouter from "./source.js";
 
 const router = Router();
 
@@ -23,4 +23,5 @@ router.get("/me", requireAuth, (_req, res) => {
 router.use("/database", databaseRouter);
 router.use("/families", familyRouter);
 router.use(notebookRouter);
+router.use(sourceRouter);
 export default router;

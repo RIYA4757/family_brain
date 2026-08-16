@@ -1,3 +1,5 @@
+import "dotenv/config";
+
 const requiredEnv = (name: string): string => {
     const value = process.env[name];
 
@@ -29,9 +31,9 @@ export const env = {
     authSecret: optionalEnv("AUTH_SECRET"),
     openAiApiKey: optionalEnv("OPENAI_API_KEY"),
     pineconeApiKey: optionalEnv("PINECONE_API_KEY"),
-    cloudinaryCloudName: optionalEnv("CLOUDINARY_CLOUD_NAME"),
-    cloudinaryApiKey: optionalEnv("CLOUDINARY_API_KEY"),
-    cloudinaryApiSecret: optionalEnv("CLOUDINARY_API_SECRET"),
+    cloudinaryCloudName: requiredEnv("CLOUDINARY_CLOUD_NAME"),
+    cloudinaryApiKey: requiredEnv("CLOUDINARY_API_KEY"),
+    cloudinaryApiSecret: requiredEnv("CLOUDINARY_API_SECRET"),
     tavilyApiKey: optionalEnv("TAVILY_API_KEY"),
     firecrawlApiKey: optionalEnv("FIRECRAWL_API_KEY"),
 };
