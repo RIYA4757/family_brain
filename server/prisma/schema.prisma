@@ -218,6 +218,7 @@ model Source {
   owner    User     @relation("SourceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
 
   permissions SourcePermission[]
+  chunks      SourceChunk[]
 
   @@index([familyId])
   @@index([notebookId])
@@ -304,4 +305,19 @@ model Artifact {
   @@index([notebookId])
   @@index([ownerId])
   @@index([type])
+}
+
+model SourceChunk {
+  id         String @id @default(cuid())
+  sourceId   String
+  chunkIndex Int
+  text       String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, chunkIndex])
+  @@index([sourceId])
 }

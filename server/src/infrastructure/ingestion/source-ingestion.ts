@@ -1,12 +1,16 @@
 import { prisma } from "../database/prisma.js";
 import { extractPdfText } from "./pdf.js";
 import { cloudinaryStorage } from "../storage/cloudinary.js";
+import { chunkText } from "./chunker.js";
+import { createEmbedding } from "./embedding.js";
+import { upsertVectors } from "../vector/pinecone.js";
 
 export interface SourceIngestionResult {
   sourceId: string;
   type: string;
   text: string;
   pages?: number;
+  chunks: { index: number; text: string }[];
 }
 
 export async function ingestSource(
@@ -26,6 +30,10 @@ export async function ingestSource(
     throw new Error("Source does not have a storage URL");
   }
 
+  if (!source.storageKey) {
+    throw new Error("Source does not have a storage key");
+  }
+
   if (source.type !== "PDF") {
     throw new Error(
       `Unsupported source type for ingestion: ${source.type}`,
@@ -43,27 +51,70 @@ export async function ingestSource(
   });
 
   try {
-    // const response = await fetch(source.storageUrl);
-
-    // if (!response.ok) {
-    //   throw new Error(
-    //     `Failed to download source: ${response.status} ${response.statusText}`,
-    //   );
-    // }
-
-    // const arrayBuffer = await response.arrayBuffer();
-    // const buffer = Buffer.from(arrayBuffer);
     const buffer = await cloudinaryStorage.downloadFile(
-  source.storageKey!,
-  source.type === "PDF" ? "raw" : "raw",);
+      source.storageKey,
+      "raw",
+    );
 
     const result = await extractPdfText(buffer);
+
+    const chunks = chunkText(result.text);
+
+    /*
+     * Persist chunks in PostgreSQL first.
+     *
+     * The database is our source of truth for document
+     * structure, ordering, and contextual retrieval.
+     */
+    await prisma.$transaction(async (tx) => {
+      await tx.sourceChunk.deleteMany({
+        where: {
+          sourceId,
+        },
+      });
+
+      if (chunks.length > 0) {
+        await tx.sourceChunk.createMany({
+          data: chunks.map((chunk) => ({
+            sourceId,
+            chunkIndex: chunk.index,
+            text: chunk.text,
+          })),
+        });
+      }
+    });
+
+    /*
+     * Create embeddings and prepare Pinecone records.
+     */
+    const vectors = [];
+
+    for (const chunk of chunks) {
+      const embedding = await createEmbedding(
+        chunk.text,
+      );
+
+      vectors.push({
+        id: `${sourceId}-chunk-${chunk.index}`,
+        values: embedding,
+        metadata: {
+          familyId: source.familyId,
+          notebookId: source.notebookId,
+          sourceId: source.id,
+          chunkIndex: chunk.index,
+          text: chunk.text,
+        },
+      });
+    }
+
+    await upsertVectors(vectors);
 
     await prisma.source.update({
       where: {
         id: sourceId,
       },
       data: {
+        status: "READY",
         extractionStatus: "COMPLETED",
       },
     });
@@ -73,6 +124,7 @@ export async function ingestSource(
       type: source.type,
       text: result.text,
       pages: result.pages,
+      chunks,
     };
   } catch (error) {
     await prisma.source.update({
