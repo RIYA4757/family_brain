@@ -4,6 +4,7 @@ import familyRouter from "./family.js";
 import { requireAuth } from "../middleware/auth.js";
 import notebookRouter from "./notebook.js";
 import sourceRouter from "./source.js";
+import chatRouter from "./chat.js";
 
 const router = Router();
 
@@ -24,4 +25,6 @@ router.use("/database", databaseRouter);
 router.use("/families", familyRouter);
 router.use(notebookRouter);
 router.use(sourceRouter);
+router.use(chatRouter);
+
 export default router;
