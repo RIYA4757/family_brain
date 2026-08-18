@@ -6,9 +6,16 @@ import { env } from "../../config/env.js";
 export const auth = betterAuth({
   baseURL: env.betterAuthUrl,
   secret: env.authSecret,
+
+  trustedOrigins: [
+    env.clientUrl,
+    "http://localhost:3000",
+  ],
+
   emailAndPassword: {
-  enabled: true,
+    enabled: true,
   },
+
   user: {
     modelName: "User",
     fields: {

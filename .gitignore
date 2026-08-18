@@ -43,3 +43,7 @@ uploads/
 # Prisma
 *.db
 *.db-journal
+# AI / agent tooling
+.agents/
+.claude/
+.windsurf/

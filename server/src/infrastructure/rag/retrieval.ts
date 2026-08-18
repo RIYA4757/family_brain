@@ -115,6 +115,34 @@ export async function retrieveCandidates(
       },
     );
 
+    console.log(
+  "\n========== PINECONE RETRIEVAL =========="
+);
+
+console.log("QUERY:", task.query);
+
+console.log(
+  "MATCH COUNT:",
+  matches.length
+);
+
+console.table(
+  matches.map((match) => ({
+    id: match.id,
+    score: match.score,
+    sourceId: match.metadata?.sourceId,
+    chunkIndex: match.metadata?.chunkIndex,
+    textPreview:
+      typeof match.metadata?.text === "string"
+        ? match.metadata.text.slice(0, 100)
+        : "",
+  })),
+);
+
+console.log(
+  "=========================================\n"
+);
+
     matches.forEach(
       (
         match: VectorMatch,

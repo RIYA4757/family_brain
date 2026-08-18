@@ -135,7 +135,7 @@ const retrievalGuardrail =
     retrieval.candidates,
     {
     
-        minSimilarityScore: 0.35,
+        minSimilarityScore: 0.25,
         maxCandidates: 10,
         minSourceDiversity: 1,
     },

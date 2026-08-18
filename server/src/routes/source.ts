@@ -4,6 +4,8 @@ import { prisma } from "../infrastructure/database/prisma.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireFamilyMember } from "../middleware/family.js";
 import { cloudinaryStorage } from "../infrastructure/storage/cloudinary.js";
+// import { cloudinaryStorage } from "../infrastructure/storage/cloudinary.js";
+import { ingestSource } from "../infrastructure/ingestion/source-ingestion.js";
 
 const router = Router();
 
@@ -523,26 +525,33 @@ router.post(
         });
       }
 
-      const updatedSource = await prisma.source.update({
-        where: {
-          id: sourceId,
-        },
-        data: {
-          storageProvider: "cloudinary",
-          storageKey: publicId.trim(),
-          storageUrl: secureUrl.trim(),
-          fileSize: BigInt(bytes),
-          status: "PROCESSING",
-        },
-      });
+const updatedSource = await prisma.source.update({
+  where: {
+    id: sourceId,
+  },
+  data: {
+    storageProvider: "cloudinary",
+    storageKey: publicId.trim(),
+    storageUrl: secureUrl.trim(),
+    fileSize: BigInt(bytes),
+    status: "PROCESSING",
+  },
+});
 
-      return res.status(200).json({
-        source: {
-          ...updatedSource,
-          fileSize:
-            updatedSource.fileSize?.toString() ?? null,
-        },
-      });
+// Start document ingestion
+const ingestionResult = await ingestSource(sourceId);
+
+return res.status(200).json({
+  source: {
+    ...updatedSource,
+    fileSize:
+      updatedSource.fileSize?.toString() ?? null,
+  },
+  ingestion: {
+    chunks: ingestionResult.chunks.length,
+    pages: ingestionResult.pages,
+  },
+});
     } catch (error) {
       next(error);
     }

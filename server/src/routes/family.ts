@@ -46,6 +46,40 @@ router.post("/", requireAuth, async (req, res, next) => {
   }
 });
 router.get(
+  "/",
+  requireAuth,
+  async (_req, res, next) => {
+    try {
+      const user = res.locals.user as {
+        id: string;
+      };
+
+      const memberships =
+        await prisma.familyMembership.findMany({
+          where: {
+            userId: user.id,
+            status: "ACTIVE",
+          },
+          include: {
+            family: true,
+          },
+          orderBy: {
+            createdAt: "asc",
+          },
+        });
+
+      return res.status(200).json({
+        families: memberships.map(
+          (membership) => membership.family,
+        ),
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
+
+router.get(
   "/:familyId",
   requireAuth,
   requireFamilyMember,
