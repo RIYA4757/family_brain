@@ -64,10 +64,15 @@ enum ArtifactType {
 }
 
 model User {
-  id            String  @id @default(cuid())
-  email         String  @unique
-  emailVerified Boolean @default(false)
+  id            String   @id @default(cuid())
+  email         String   @unique
+  emailVerified Boolean  @default(false)
   name          String?
+  firstName     String?
+  lastName      String?
+  phoneNumber   String?
+  dateOfBirth   DateTime?
+  accountType   String   @default("ADULT")
   imageUrl      String?
 
   createdAt DateTime @default(now())
@@ -75,7 +80,7 @@ model User {
 
   memberships   FamilyMembership[]
   notebooks     Notebook[]
-  sources       Source[]           @relation("SourceOwner")
+  sources       Source[] @relation("SourceOwner")
   permissions   SourcePermission[]
   conversations Conversation[]
   artifacts     Artifact[]

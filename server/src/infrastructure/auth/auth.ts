@@ -14,14 +14,44 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: false,
   },
 
   user: {
     modelName: "User",
+
     fields: {
       image: "imageUrl",
     },
+
+   additionalFields: {
+  firstName: {
+    type: "string",
+    required: true,
   },
+
+  lastName: {
+    type: "string",
+    required: true,
+  },
+
+  phoneNumber: {
+    type: "string",
+    required: false,
+  },
+
+  dateOfBirth: {
+    type: "date",
+    required: false,
+  },
+
+  accountType: {
+    type: "string",
+    required: true,
+    defaultValue: "ADULT",
+  },
+ },
+},
 
   database: prismaAdapter(prisma, {
     provider: "postgresql",
