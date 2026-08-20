@@ -21,8 +21,8 @@ app.use(
 app.all("/api/auth/*splat", authHandler);
 app.use(express.json());
 app.use("/api", apiRouter);
-app.listen(env.port, () => {
+app.listen(env.port, "0.0.0.0", () => {
   console.log(
-    `Family Brain server running on http://localhost:${env.port}`,
+    `Family Brain server running on port ${env.port}`,
   );
 });
