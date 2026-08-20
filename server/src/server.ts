@@ -9,6 +9,14 @@ import apiRouter from "./routes/index.js";
 
 const app = express();
 
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    status: "ok",
+    service: "family-brain-server",
+    message: "Family Brain API is running",
+  });
+});
+
 app.use(helmet());
 
 app.use(
