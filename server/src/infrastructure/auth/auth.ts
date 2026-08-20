@@ -11,7 +11,12 @@ export const auth = betterAuth({
     env.clientUrl,
     "http://localhost:3000",
   ],
-
+ advanced: {
+    defaultCookieAttributes: {
+      sameSite: "none",
+      secure: true,
+    },
+  },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: false,
