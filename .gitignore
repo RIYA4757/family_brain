@@ -48,3 +48,5 @@ uploads/
 .claude/
 .windsurf/
 auth-code.txt
+
+server/eng.traineddata

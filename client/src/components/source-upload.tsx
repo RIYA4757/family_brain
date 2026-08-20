@@ -42,6 +42,8 @@ export default function SourceUpload({
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [visibility, setVisibility] =
+  useState<"PRIVATE" | "SHARED">("PRIVATE");
 
   function handleFileChange(
     event: ChangeEvent<HTMLInputElement>,
@@ -79,7 +81,7 @@ async function handleUpload() {
         body: JSON.stringify({
           title: file.name.replace(/\.pdf$/i, ""),
           type: "PDF",
-          visibility: "PRIVATE",
+          visibility,
           originalName: file.name,
           mimeType: file.type,
           fileSize: file.size,
@@ -196,6 +198,52 @@ return (
         className="hidden"
       />
 
+    <div className="mt-4">
+      <p className="text-sm font-medium text-gray-700">
+        Who can access this document?
+      </p>
+        <div className="mt-2 space-y-2">
+          <label className="flex cursor-pointer items-start gap-2">
+            <input
+              type="radio"
+              name="source-visibility"
+              value="PRIVATE"
+              checked={visibility === "PRIVATE"}
+              onChange={() => setVisibility("PRIVATE")}
+              disabled={uploading}
+              className="mt-1"
+            />
+            <span>
+              <span className="block text-sm font-medium">
+                Only me
+              </span>
+              <span className="block text-xs text-gray-500">
+                Only you can access this document.
+              </span>
+            </span>
+          </label>
+
+          <label className="flex cursor-pointer items-start gap-2">
+            <input
+              type="radio"
+              name="source-visibility"
+              value="SHARED"
+              checked={visibility === "SHARED"}
+              onChange={() => setVisibility("SHARED")}
+              disabled={uploading}
+              className="mt-1"
+            />
+            <span>
+              <span className="block text-sm font-medium">
+                My family
+              </span>
+              <span className="block text-xs text-gray-500">
+                Family members can ask questions about this document.
+              </span>
+            </span>
+          </label>
+        </div>
+      </div>
       <button
         type="button"
         onClick={handleUpload}

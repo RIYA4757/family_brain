@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "^1.6.27",
+    "@napi-rs/canvas": "^1.0.7",
     "@pinecone-database/pinecone": "^8.2.0",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
@@ -24,7 +25,9 @@
     "openai": "^7.4.0",
     "pdf-parse": "^2.4.5",
     "pg": "^8.23.0",
-    "prisma": "^7.9.1"
+    "prisma": "^7.9.1",
+    "tesseract.js": "^7.0.0",
+    "unpdf": "^1.8.1"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",

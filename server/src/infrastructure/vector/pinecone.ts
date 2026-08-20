@@ -42,9 +42,11 @@ export async function ensurePineconeIndex(): Promise<void> {
 }
 
 export function getPineconeIndex() {
-  return pinecone.index(PINECONE_INDEX_NAME);
+  return pinecone.index(
+    PINECONE_INDEX_NAME,
+    "https://family-brain-3cafgyv.svc.aped-4627-b74a.pinecone.io",
+  );
 }
-
 export interface VectorMetadata {
     [key: string]: string | number;
   familyId: string;

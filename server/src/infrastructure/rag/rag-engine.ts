@@ -13,6 +13,7 @@ export interface RagRequest {
   question: string;
   familyId: string;
   notebookId: string;
+  userId: string;
   conversationContext?: string[];
 }
 
@@ -119,6 +120,8 @@ export async function runRagPipeline(
 
       notebookId:
         request.notebookId,
+      userId:
+        request.userId,
 
       topK: 10,
     });
@@ -363,20 +366,15 @@ const outputGuardrail =
       groundedAnswer.citations,
 
     sources:
-      sources.map((source) => ({
-        sourceId:
-          source.sourceId,
-
-        chunkIndex:
-          source.chunkIndex,
-
-        text:
-          source.text,
+      compressed.chunks.map((chunk) => ({
+        sourceId: chunk.sourceId,
+        chunkIndex: chunk.chunkIndex,
+        text: chunk.text,
       })),
 
-    answerable:
-      answerability.sufficient,
-  });
+        answerable:
+          answerability.sufficient,
+      });
 
   /*
    * 10. Return the final RAG result.

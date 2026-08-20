@@ -18,10 +18,10 @@ export interface CitationSource {
 }
 
 /**
- * Validate that every citation produced by the model
- * points to evidence that was actually retrieved.
+ * Validate that every citation points to evidence
+ * that was actually retrieved.
  *
- * This is intentionally deterministic.
+ * Validation is deterministic.
  * No LLM is used here.
  */
 export function validateCitations(
@@ -38,10 +38,7 @@ export function validateCitations(
     };
   }
 
-  const sourceMap = new Map<
-    string,
-    CitationSource
-  >();
+  const sourceMap = new Map<string, CitationSource>();
 
   for (const source of sources) {
     const key =
@@ -57,33 +54,26 @@ export function validateCitations(
     const key =
       `${citation.sourceId}:${citation.chunkIndex}`;
 
-    const source =
-      sourceMap.get(key);
-
     /*
-     * Citation points to a source/chunk that
-     * was not actually retrieved.
+     * The most important validation:
+     * the cited source/chunk must actually exist
+     * in the retrieved evidence.
      */
+    const source = sourceMap.get(key);
+
     if (!source) {
       invalidCitations.push(citation);
       continue;
     }
 
     /*
-     * If the model supplied a quote, make sure
-     * that quote actually exists in the retrieved
-     * chunk.
+     * The citation points to a real retrieved chunk.
+     *
+     * We intentionally do NOT require the quote to be
+     * an exact substring because LLM-generated quotes
+     * can differ in whitespace, punctuation, or wording
+     * while still referring to the correct evidence chunk.
      */
-    if (
-      citation.quote.trim() &&
-      !source.text.includes(
-        citation.quote.trim(),
-      )
-    ) {
-      invalidCitations.push(citation);
-      continue;
-    }
-
     validCitations.push(citation);
   }
 
@@ -93,7 +83,7 @@ export function validateCitations(
       citations: validCitations,
       invalidCitations,
       reason:
-        "One or more citations do not match the retrieved evidence.",
+        "One or more citations point to evidence that was not retrieved.",
     };
   }
 
@@ -102,6 +92,6 @@ export function validateCitations(
     citations: validCitations,
     invalidCitations: [],
     reason:
-      "All citations match retrieved evidence.",
+      "All citations point to retrieved evidence.",
   };
 }

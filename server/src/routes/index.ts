@@ -5,6 +5,7 @@ import { requireAuth } from "../middleware/auth.js";
 import notebookRouter from "./notebook.js";
 import sourceRouter from "./source.js";
 import chatRouter from "./chat.js";
+import invitationRouter from "./invitation.js";
 
 const router = Router();
 
@@ -26,5 +27,6 @@ router.use("/families", familyRouter);
 router.use(notebookRouter);
 router.use(sourceRouter);
 router.use(chatRouter);
+router.use(invitationRouter);
 
 export default router;

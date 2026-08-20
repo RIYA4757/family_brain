@@ -11,6 +11,7 @@ async function main() {
   const firstResult = await runRagPipeline({
     question: firstQuestion,
     familyId,
+    userId: "test-user",
     notebookId,
   });
 
@@ -31,6 +32,7 @@ async function main() {
     question: secondQuestion,
     familyId,
     notebookId,
+    userId: "test-user",
     conversationContext,
   });
 

@@ -63,7 +63,25 @@ router.post(
           error: "Source not found",
         });
       }
+      const user = res.locals.user as {
+        id: string;
+      };
 
+      const membership = await prisma.familyMembership.findFirst({
+        where: {
+          familyId,
+          userId: user.id,
+          status: "ACTIVE",
+        },
+      });
+
+      if (!membership) {
+        return res.status(403).json({
+          error: "You are not an active family member",
+        });
+      }
+
+      
       const validResourceTypes = ["image", "raw", "video"] as const;
 
       if (
@@ -367,6 +385,29 @@ router.patch(
       if (!source) {
         return res.status(404).json({
           error: "Source not found",
+        });
+      }
+      const user = res.locals.user as {
+        id: string;
+      };
+
+      const membership = await prisma.familyMembership.findFirst({
+        where: {
+          familyId,
+          userId: user.id,
+          status: "ACTIVE",
+        },
+      });
+
+      if (!membership) {
+        return res.status(403).json({
+          error: "You are not an active family member",
+        });
+      }
+
+      if (membership.role !== "OWNER") {
+        return res.status(403).json({
+          error: "Only the family owner can change source visibility",
         });
       }
 

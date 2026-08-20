@@ -66,23 +66,38 @@ export async function ingestSource(
      * The database is our source of truth for document
      * structure, ordering, and contextual retrieval.
      */
-    await prisma.$transaction(async (tx) => {
-      await tx.sourceChunk.deleteMany({
-        where: {
-          sourceId,
-        },
-      });
+    // await prisma.$transaction(async (tx) => {
+    //   await tx.sourceChunk.deleteMany({
+    //     where: {
+    //       sourceId,
+    //     },
+    //   });
 
-      if (chunks.length > 0) {
-        await tx.sourceChunk.createMany({
-          data: chunks.map((chunk) => ({
-            sourceId,
-            chunkIndex: chunk.index,
-            text: chunk.text,
-          })),
-        });
-      }
-    });
+    //   if (chunks.length > 0) {
+    //     await tx.sourceChunk.createMany({
+    //       data: chunks.map((chunk) => ({
+    //         sourceId,
+    //         chunkIndex: chunk.index,
+    //         text: chunk.text,
+    //       })),
+    //     });
+    //   }
+    // });
+    await prisma.sourceChunk.deleteMany({
+  where: {
+    sourceId,
+  },
+});
+
+if (chunks.length > 0) {
+  await prisma.sourceChunk.createMany({
+    data: chunks.map((chunk) => ({
+      sourceId,
+      chunkIndex: chunk.index,
+      text: chunk.text,
+    })),
+  });
+}
 
     /*
      * Create embeddings and prepare Pinecone records.

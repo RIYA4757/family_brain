@@ -1,11 +1,14 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, Suspense , useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { useSearchParams } from "next/navigation";
 
 type Mode = "signin" | "signup";
 
-export default function LoginPage() {
+function LoginPageContent() {
+  const searchParams = useSearchParams();
+  const returnTo = searchParams.get("returnTo");
   const [mode, setMode] = useState<Mode>("signin");
 
   const [firstName, setFirstName] = useState("");
@@ -89,7 +92,7 @@ export default function LoginPage() {
         }
       }
 
-      window.location.href = "/";
+     window.location.href = returnTo || "/";
     } catch (err) {
       setError(
         err instanceof Error
@@ -297,5 +300,12 @@ export default function LoginPage() {
         </div>
       </div>
     </main>
+  );
+}
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginPageContent />
+    </Suspense>
   );
 }

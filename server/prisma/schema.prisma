@@ -11,6 +11,7 @@ enum FamilyRole {
   OWNER
   ADMIN
   MEMBER
+  CHILD
 }
 
 enum MembershipStatus {
@@ -48,6 +49,11 @@ enum ConversationStatus {
   ARCHIVED
 }
 
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+}
+
 enum MessageRole {
   USER
   ASSISTANT
@@ -75,6 +81,7 @@ model User {
   accountType   String   @default("ADULT")
   imageUrl      String?
 
+  createdInvitations FamilyInvitation[] @relation("FamilyInvitationsCreated")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -136,8 +143,9 @@ model Verification {
 }
 
 model Family {
-  id   String @id @default(cuid())
-  name String
+  id          String @id @default(cuid())
+  name        String
+  invitations FamilyInvitation[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -167,6 +175,25 @@ model FamilyMembership {
   @@unique([userId, familyId])
   @@index([familyId])
   @@index([userId])
+}
+model FamilyInvitation {
+  id          String      @id @default(cuid())
+  familyId    String
+  email       String
+  role        FamilyRole  @default(MEMBER)
+  status      InvitationStatus @default(PENDING)
+  tokenHash   String      @unique
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdById String
+  createdAt   DateTime    @default(now())
+
+  family    Family @relation(fields: [familyId], references: [id], onDelete: Cascade)
+  createdBy User   @relation("FamilyInvitationsCreated", fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([familyId])
+  @@index([email])
+  @@index([expiresAt])
 }
 
 model Notebook {

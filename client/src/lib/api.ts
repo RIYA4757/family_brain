@@ -31,7 +31,40 @@ export const api = {
       }>;
     }>("/families");
   },
-
+  getFamilyMembers(familyId: string) {
+  return apiFetch<{
+    members: Array<{
+      id: string;
+      userId: string;
+      name: string;
+      email: string;
+      role: "OWNER" | "ADMIN" | "MEMBER" | "CHILD";
+      status: "ACTIVE" | "INVITED" | "REMOVED";
+      createdAt: string;
+    }>;
+  }>(`/families/${familyId}/members`);
+},
+updateSourceVisibility(
+  familyId: string,
+  notebookId: string,
+  sourceId: string,
+  visibility: "PRIVATE" | "SHARED",
+) {
+  return apiFetch<{
+    source: {
+      id: string;
+      visibility: "PRIVATE" | "SHARED";
+    };
+  }>(
+    `/families/${familyId}/notebooks/${notebookId}/sources/${sourceId}/visibility`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({
+        visibility,
+      }),
+    },
+  );
+},
   createFamily(name: string) {
     return apiFetch<{
       family: {
@@ -41,6 +74,57 @@ export const api = {
     }>("/families", {
       method: "POST",
       body: JSON.stringify({ name }),
+    });
+  },
+    getInvitation(token: string) {
+    return apiFetch<{
+      invitation: {
+        id: string;
+        email: string;
+        role: "MEMBER" | "CHILD";
+        expiresAt: string;
+        family: {
+          id: string;
+          name: string;
+        };
+      };
+    }>(`/invitations/${token}`);
+  },
+
+  createInvitation(
+    familyId: string,
+    email: string,
+    role: "MEMBER" | "CHILD" = "MEMBER",
+  ) {
+    return apiFetch<{
+      invitation: {
+        id: string;
+        email: string;
+        role: "MEMBER" | "CHILD";
+        expiresAt: string;
+      };
+      invitationToken: string;
+    }>(`/families/${familyId}/invitations`, {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        role,
+      }),
+    });
+  },
+
+  acceptInvitation(token: string) {
+    return apiFetch<{
+      message: string;
+      membership: {
+        id: string;
+        familyId: string;
+        userId: string;
+        role: "MEMBER" | "CHILD";
+        status: "ACTIVE";
+      };
+    }>(`/invitations/${token}/accept`, {
+      method: "POST",
     });
   },
 

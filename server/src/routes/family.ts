@@ -78,6 +78,61 @@ router.get(
     }
   },
 );
+router.get(
+  "/:familyId/members",
+  requireAuth,
+  requireFamilyMember,
+  async (req, res, next) => {
+    try {
+      const familyId = req.params.familyId;
+
+      if (
+        typeof familyId !== "string" ||
+        familyId.length === 0
+      ) {
+        return res.status(400).json({
+          error: "Family ID is required",
+        });
+      }
+
+      const members =
+        await prisma.familyMembership.findMany({
+          where: {
+            familyId,
+            status: {
+              in: ["ACTIVE", "INVITED"],
+            },
+          },
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              },
+            },
+          },
+          orderBy: {
+            createdAt: "asc",
+          },
+        });
+
+      return res.status(200).json({
+        members: members.map((membership) => ({
+          id: membership.id,
+          userId: membership.userId,
+          name: membership.user.name,
+          email: membership.user.email,
+          role: membership.role,
+          status: membership.status,
+          createdAt: membership.createdAt,
+        })),
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 router.get(
   "/:familyId",
@@ -114,5 +169,7 @@ router.get(
     }
   },
 );
+
+
 
 export default router;

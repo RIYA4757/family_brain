@@ -3,6 +3,7 @@ import {
   queryVectors,
   type VectorMatch,
 } from "../vector/pinecone.js";
+import { prisma } from "../database/prisma.js";
 
 export type RetrievalQueryType =
   | "standalone"
@@ -56,9 +57,49 @@ export async function retrieveCandidates(
     subQueries: string[];
     familyId: string;
     notebookId: string;
+    userId: string;
     topK?: number;
   },
 ): Promise<RetrievalResult> {
+  const allowedSources = await prisma.source.findMany({
+  where: {
+    familyId: options.familyId,
+    notebookId: options.notebookId,
+    status: "READY",
+    OR: [
+      {
+        visibility: "SHARED",
+      },
+      {
+        ownerId: options.userId,
+      },
+      {
+        permissions: {
+          some: {
+            userId: options.userId,
+            canView: true,
+          },
+        },
+      },
+    ],
+  },
+  select: {
+    id: true,
+  },
+});
+
+const allowedSourceIds = new Set(
+  allowedSources.map((source) => source.id),
+);
+console.log("RETRIEVAL USER:", options.userId);
+console.log("RETRIEVAL FAMILY:", options.familyId);
+console.log("RETRIEVAL NOTEBOOK:", options.notebookId);
+
+console.log(
+  "ALLOWED SOURCE IDS:",
+  [...allowedSourceIds],
+);
+  
   const tasks: SearchTask[] = [];
 
   tasks.push({
@@ -99,6 +140,7 @@ export async function retrieveCandidates(
           task.query.trim().toLowerCase(),
       ) === index,
   );
+
 
   const allCandidates: RetrievedChunk[] = [];
 
@@ -144,17 +186,28 @@ console.log(
 );
 
     matches.forEach(
-      (
-        match: VectorMatch,
-        index: number,
-      ) => {
-        if (!match.metadata) {
-          return;
-        }
+  (
+    match: VectorMatch,
+    index: number,
+  ) => {
+    if (!match.metadata) {
+      return;
+    }
 
-        const similarityScore =
-          match.score ?? 0;
+    const sourceId = String(
+      match.metadata.sourceId ?? "",
+    );
 
+    if (!allowedSourceIds.has(sourceId)) {
+      console.log(
+        "BLOCKED SOURCE:",
+        sourceId,
+      );
+      return;
+    }
+
+    const similarityScore =
+      match.score ?? 0;
         /*
          * Query-type weighting prevents weaker
          * expanded queries from automatically

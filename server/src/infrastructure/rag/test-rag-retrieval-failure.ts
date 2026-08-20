@@ -6,6 +6,7 @@ async function main() {
      "What is the recipe for making chocolate cake?",
     familyId:
       "cmsugf1hd0000hccduvj3osk6",
+    userId: "test-user",
     notebookId:
       "cmsus7bmj0000z0cdywn4w7ve",
     conversationContext: [],

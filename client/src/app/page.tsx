@@ -10,6 +10,16 @@ type Family = {
   name: string;
 };
 
+type FamilyMember = {
+  id: string;
+  userId: string;
+  name: string | null;
+  email: string;
+  role: "OWNER" | "ADMIN" | "MEMBER" | "CHILD";
+  status: "INVITED" | "ACTIVE" | "REMOVED";
+  createdAt: string;
+};
+
 type Notebook = {
   id: string;
   title: string;
@@ -31,6 +41,7 @@ type Message = {
 
 export default function Home() {
   const [family, setFamily] = useState<Family | null>(null);
+  const [members, setMembers] = useState<FamilyMember[]>([]);
   const [notebooks, setNotebooks] = useState<Notebook[]>([]);
   const [selectedNotebook, setSelectedNotebook] =
     useState<Notebook | null>(null);
@@ -41,6 +52,11 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [showInviteForm, setShowInviteForm] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [inviteRole, setInviteRole] = useState<"MEMBER" | "CHILD">("MEMBER");
+  const [invitationLink, setInvitationLink] = useState("");
+  const [inviteLoading, setInviteLoading] = useState(false);
 
   useEffect(() => {
     loadFamily();
@@ -60,9 +76,10 @@ export default function Home() {
 
       if (result.families.length > 0) {
         const currentFamily = result.families[0];
-
         setFamily(currentFamily);
-
+        const memberResult =
+          await api.getFamilyMembers(currentFamily.id);
+      setMembers(memberResult.members);
         const notebookResult =
           await api.getNotebooks(currentFamily.id);
 
@@ -207,6 +224,39 @@ export default function Home() {
       setLoading(false);
     }
   }
+  async function inviteMember() {
+    if (!family || !inviteEmail.trim() || inviteLoading) {
+      return;
+    }
+
+    setInviteLoading(true);
+    setError("");
+    setInvitationLink("");
+
+    try {
+      const result = await api.createInvitation(
+        family.id,
+        inviteEmail.trim(),
+        inviteRole,
+      );
+
+      const link = `${window.location.origin}/invitations/${result.invitationToken}`;
+
+      setInvitationLink(link);
+      setInviteEmail("");
+      const memberResult = await api.getFamilyMembers(family.id);
+      setMembers(memberResult.members);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to create invitation",
+      );
+    } finally {
+      setInviteLoading(false);
+    }
+  }
+
 
   async function signOut() {
     await authClient.signOut();
@@ -246,28 +296,119 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Family */}
+                    {/* Family */}
           <div className="px-4 py-5">
             <div className="mb-2 flex items-center justify-between">
               <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                 Family
               </p>
 
-              <button
-                onClick={createFamily}
-                className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
-                title="Create family"
-              >
-                
-              </button>
+              {!family && (
+                <button
+                  onClick={createFamily}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                  title="Create family"
+                >
+                  +
+                </button>
+              )}
             </div>
 
             {family ? (
-              <div className="mt-2 rounded-lg bg-gray-100 p-3 text-center text-sm font-medium">
-                <p className="truncate text-sm font-medium">
-                  {family.name}
-                </p>
-              </div>
+              <>
+                <div className="mt-2 rounded-lg bg-gray-100 p-3 text-center text-sm font-medium">
+                  <p className="truncate">
+                    {family.name}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => {
+                    setShowInviteForm((current) => !current);
+                    setInvitationLink("");
+                    setError("");
+                  }}
+                  className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                >
+                  {showInviteForm
+                    ? "Cancel invitation"
+                    : "+ Invite family member"}
+                </button>
+
+                {showInviteForm && (
+                  <div className="mt-3 space-y-3 rounded-lg border border-slate-200 bg-white p-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-600">
+                        Email
+                      </label>
+
+                      <input
+                        type="email"
+                        value={inviteEmail}
+                        onChange={(event) =>
+                          setInviteEmail(event.target.value)
+                        }
+                        placeholder="member@example.com"
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-slate-600">
+                        Role
+                      </label>
+
+                      <select
+                        value={inviteRole}
+                        onChange={(event) =>
+                          setInviteRole(
+                            event.target.value as "MEMBER" | "CHILD",
+                          )
+                        }
+                        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none"
+                      >
+                        <option value="MEMBER">Member</option>
+                        <option value="CHILD">Child</option>
+                      </select>
+                    </div>
+
+                    <button
+                      onClick={inviteMember}
+                      disabled={
+                        !inviteEmail.trim() || inviteLoading
+                      }
+                      className="w-full rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      {inviteLoading
+                        ? "Creating invitation..."
+                        : "Create invitation"}
+                    </button>
+
+                    {invitationLink && (
+                      <div className="rounded-lg bg-emerald-50 p-3">
+                        <p className="text-xs font-medium text-emerald-800">
+                          Invitation created
+                        </p>
+
+                        <p className="mt-1 break-all text-[11px] text-emerald-700">
+                          {invitationLink}
+                        </p>
+
+                        <button
+                          onClick={() =>
+                            navigator.clipboard.writeText(
+                              invitationLink,
+                            )
+                          }
+                          className="mt-2 text-xs font-medium text-emerald-800 hover:underline"
+                        >
+                          Copy invitation link
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </>
             ) : (
               <button
                 onClick={createFamily}
@@ -277,7 +418,51 @@ export default function Home() {
               </button>
             )}
           </div>
+                {/* Family Members */}
+        <div className="px-4 pb-5">
+          <div className="mb-2 flex items-center justify-between">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Family members
+            </p>
 
+            <span className="text-[11px] text-slate-400">
+              {members.length}
+            </span>
+          </div>
+
+          <div className="space-y-2">
+            {members.length === 0 ? (
+              <p className="text-xs text-slate-400">
+                No family members yet.
+              </p>
+            ) : (
+              members.map((member) => (
+                <div
+                  key={member.id}
+                  className="rounded-lg border border-slate-200 bg-white px-3 py-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="truncate text-sm font-medium text-slate-700">
+                      {member.name || member.email}
+                    </p>
+
+                    <span className="shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                      {member.role}
+                    </span>
+                  </div>
+
+                  <p className="mt-0.5 truncate text-[11px] text-slate-400">
+                    {member.email}
+                  </p>
+
+                  <p className="mt-1 text-[10px] text-slate-400">
+                    {member.status}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
           {/* Notebooks */}
           <div className="px-4">
             <div className="mb-2 flex items-center justify-between">
@@ -309,6 +494,7 @@ export default function Home() {
                       : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                   }`}
                 >
+
                   {notebook.title}
                 </button>
               ))}

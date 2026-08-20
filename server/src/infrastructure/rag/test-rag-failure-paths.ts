@@ -21,6 +21,7 @@ async function runTest(
     const result = await runRagPipeline({
       question,
       familyId,
+      userId: "test-user",
       notebookId,
     });
 

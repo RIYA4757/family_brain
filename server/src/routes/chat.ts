@@ -56,11 +56,14 @@ router.post(
                 item.trim().length > 0,
             )
           : [];
-
+      const user = res.locals.user as {
+        id: string;
+      };
       const result = await runRagPipeline({
         question: question.trim(),
         familyId,
         notebookId,
+        userId: user.id,
         conversationContext:
           normalizedConversationContext,
       });
