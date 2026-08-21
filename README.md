@@ -132,9 +132,9 @@ Future versions can include:
 
 ## Documentation
 
-The product walkthrough and presentation material are available in:
+The product walkthrough and guide material are available in:
 
-`docs/Family-Brain-Product-Idea.rtf`
+`docs/Family-Brain-Product-Idea.pdf`
 
 ## Vision
 
