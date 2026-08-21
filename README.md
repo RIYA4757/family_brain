@@ -1,4 +1,15 @@
 # Family Brain
+> ## Important Deployment Note
+>
+> The frontend URL provided during the original submission is an older deployment URL.
+> The project has since been redeployed and the **current working production frontend** is available here:
+>
+> **Current Frontend:** https://myservice-2026.vercel.app/
+>
+> **Backend:** https://myservice-2980.onrender.com
+>
+> The original submission link cannot be changed because the submission portal is now closed.  
+> Please use the current production URL above for reviewing the application.
 
 ## Your family's memory, finally searchable.
 
